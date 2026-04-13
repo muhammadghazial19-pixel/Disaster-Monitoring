@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather UI Premium</title>
+
+    <!-- FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- CHART -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-top">
+            <h1>🌍 Disaster Monitoring</h1>
+            <p class="subtitle">Sigli • Real-time</p>
+        </div>
+    </header>
+
+    <!-- HERO SUHU -->
+    <section class="card utama">
+        <div class="hero">
+            <p class="label">Suhu Saat Ini</p>
+            <h2 class="suhu" id="suhu">--°C</h2>
+            <p class="status" id="status">Loading...</p>
+        </div>
+    </section>
+
+    <!-- INFO MINI -->
+    <section class="info">
+        <div class="card info-box">
+            <p>💧</p>
+            <h4>75%</h4>
+            <span>Kelembaban</span>
+        </div>
+
+        <div class="card info-box">
+            <p>🌬️</p>
+            <h4>12 km/h</h4>
+            <span>Angin</span>
+        </div>
+
+        <div class="card info-box">
+            <p>🌡️</p>
+            <h4>28°C</h4>
+            <span>Rata-rata</span>
+        </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="dashboard">
+
+        <!-- GRAFIK -->
+        <div class="card">
+            <h3>📊 Grafik Suhu</h3>
+            <canvas id="chart"></canvas>
+        </div>
+
+        <!-- MAP -->
+        <div class="card map">
+            <h3>🗺️ Lokasi</h3>
+            <iframe 
+                src="https://maps.google.com/maps?q=aceh&t=&z=10&output=embed">
+            </iframe>
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+let dataSuhu = [];
+let labels = [];
+
+const ctx = document.getElementById('chart').getContext('2d');
+
+const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Suhu (°C)',
+            data: dataSuhu,
+            borderWidth: 3,
+            tension: 0.4
+        }]
+    }
+});
+
+let suhu = 28;
+
+setInterval(() => {
+
+    let perubahan = (Math.random() - 0.5);
+    suhu = Math.round((suhu + perubahan) * 10) / 10;
+
+    document.getElementById("suhu").innerText = suhu + "°C";
+
+    let status = "";
+    if (suhu < 26) status = "❄️ Dingin";
+    else if (suhu <= 30) status = "🌤️ Normal";
+    else status = "🔥 Panas";
+
+    document.getElementById("status").innerText = status;
+
+    let waktu = new Date().toLocaleTimeString();
+
+    labels.push(waktu);
+    dataSuhu.push(suhu);
+
+    if (labels.length > 10) {
+        labels.shift();
+        dataSuhu.shift();
+    }
+
+    chart.update();
+
+}, 2000);
+</script>
+
+</body>
+</html>
